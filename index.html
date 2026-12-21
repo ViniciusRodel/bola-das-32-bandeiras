@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Bola das 32 bandeiras</title>
+<meta name="claude:search" content="Estudo de design de uma bola de futebol de Copa com 32 gomos, um país por gomo. A página mostra nove conceitos em 3D (cometas em cinco cores de fundo, pontos turísticos, comidas, vitral, bordado, traço a nanquim, bola que apaga os países eliminados, artesanal e bandeiras que atravessam a costura). A pessoa gira a bola, troca de conceito, elimina países até sobrar a campeã e compara as notas de cada ideia. Fundo colorido que muda com o conceito.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ff5747;--ink:#1c1226;--pop:#e8174b;--on:#fff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;transition:background .5s,color .5s}
+h1,h2{font-weight:900;line-height:1.05;margin:0;letter-spacing:-.02em}p{margin:0}
+button{font:500 16px/1.2 Rubik,system-ui,sans-serif;color:inherit;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,canvas:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.in{max-width:1240px;margin:auto;padding-inline:max(16px,4vw)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#palco{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:8px 40px;align-items:center;padding-block:20px 24px}
+#quadro{position:relative;aspect-ratio:1;max-height:78vh;justify-self:center;width:min(100%,78vh)}
+#quadro canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab;border-radius:24px}
+#quadro canvas:active{cursor:grabbing}
+#capa{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity .4s}
+#pais{position:absolute;left:50%;bottom:3%;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:99px;padding:6px 16px;font-weight:700;white-space:nowrap;pointer-events:none}
+#info h1{font-size:clamp(34px,5vw,56px)}
+#frase{font-size:19px;line-height:1.4;margin:12px 0 20px;max-width:34ch}
+.nota{display:grid;grid-template-columns:8.2em 1fr 1.6em;gap:12px;align-items:center;margin:7px 0;font-weight:500}
+.nota i{height:12px;border-radius:9px;background:color-mix(in srgb,var(--ink) 18%,transparent);overflow:hidden}
+.nota i b{display:block;height:100%;background:var(--ink);border-radius:9px;transition:width .5s}
+.nota span:last-child{text-align:right;font-weight:700}
+#porque{margin-top:16px;max-width:46ch}
+#fundos{margin-top:18px}#fundos[hidden]{display:none}#amostras{display:flex;flex-wrap:wrap;gap:8px}
+#amostras button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px 0 7px;border:2px solid color-mix(in srgb,var(--ink) 35%,transparent);border-radius:99px;background:none}
+#amostras button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}#amostras i{width:28px;height:28px;border-radius:50%;border:2px solid #fff}#diz{margin-top:10px}
+#cola{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:18px}
+#conta{flex-basis:100%;font-size:19px}
+#cola[hidden]{display:none}
+#cola button{min-height:44px;padding:0 18px;border:2px solid var(--ink);border-radius:99px;background:none}
+#cola button:first-of-type{background:var(--ink);color:var(--bg)}
+#abas{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:10px;padding-bottom:28px}
+#abas button{border:0;border-radius:18px;padding:8px 6px 10px;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;background:color-mix(in srgb,var(--ink) 9%,transparent);font-size:15px}
+#abas button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#abas img{display:block;width:min(100%,92px);aspect-ratio:1;margin:auto}
+@media(max-width:640px){#palco{grid-template-columns:minmax(0,1fr)}#abas{gap:6px;grid-template-columns:repeat(3,minmax(0,1fr))}#abas button{font-size:13px;padding:5px 2px 9px;border-radius:12px}}
+</style>
+<main>
+<section class="in" id="palco">
+ <div id="quadro"><img id="capa" alt="" src="img/cometa-perola.webp"><canvas id="bola" tabindex="0" aria-label="Bola em 3D. Arraste ou use as setas para girar."></canvas><div id="pais">Arraste para girar</div></div>
+ <div id="info"><h1 id="nome">Cometa</h1><p id="frase">Chutou, virou cometa: 32 bandeiras deixando rastro pelo ar.</p><div id="notas"></div><p id="porque"></p>
+ <div id="fundos" hidden><div id="amostras" role="group" aria-label="Cor de fundo"></div><p id="diz"></p></div>
+ <div id="cola" hidden><button id="sorteia">Sortear eliminados</button><button id="limpar">Recomeçar</button><strong id="conta" aria-live="polite"></strong></div></div>
+</section>
+<nav class="in" id="abas" aria-label="Conceitos"></nav>
+</main>
+<style>
+#placar{background:#1c1226;color:#fff;padding-block:clamp(36px,5vw,64px)}
+#placar h2,#pe h2{font-size:clamp(28px,4vw,42px);margin-bottom:20px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-weight:500;text-align:right;padding:8px 6px;color:#cfc6dc}th:first-child,td:first-child{text-align:left;padding-left:0}
+td{border-top:1px solid #ffffff2e;padding:13px 6px;text-align:right}td:first-child{font-weight:700;font-size:18px}td:last-child,th:last-child{padding-right:0}
+td:last-child{font-weight:900;font-size:22px}tr:first-child td{color:#ffc91f}
+@media(max-width:640px){th,td{font-size:13px;padding-inline:3px}td:first-child{font-size:14px}td:last-child{font-size:17px}}
+#pe{background:#fff;color:#1c1226;padding-block:clamp(36px,5vw,64px)}
+#pe .in{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:32px 56px}
+#pe p,#pe li{max-width:62ch}#pe ul{margin:0;padding-left:20px}#pe li{margin-bottom:8px}
+</style>
+<section id="placar"><div class="in"><h2>Sabores do Mundo lidera</h2><table><thead><tr><th>Conceito</th><th>Original</th><th>Impacto</th><th>Diversão</th><th>Fabricar</th><th>Média</th></tr></thead><tbody id="tb"></tbody></table></div></section>
+<section id="pe"><div class="in"><div><h2>Qual levar adiante</h2><p>Para vender muito, faça a Sabores do Mundo, divertida e de impressão simples. A Cometa funciona como linha: o mesmo desenho em cinco fundos. Para uma edição especial, a Colcha do Mundo reúne o artesanal, os cartões-postais e a costura que invade o vizinho.</p></div>
+<div><h2>O que ainda falta resolver</h2><ul><li>Os 32 países são um exemplo, não a lista oficial de uma Copa.</li><li>A faixa da bandeira do Brasil está sem o lema, porque o projeto não usa textos.</li><li>As bandeiras foram ampliadas e cortadas para caber no gomo, então as proporções não são as oficiais.</li><li>Na Volta ao Mundo e na Colcha, os símbolos do Cristo, da Ópera de Sydney e outros precisam de checagem de direitos antes da venda.</li><li>As notas são uma avaliação de design, sem teste com público nem orçamento de fábrica.</li></ul></div></div></section>
+<script src="https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js"></script>
+<script src="bola.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const CON=[
+ {id:'sabores',n:'Sabores do Mundo',f:'Coxinha, sushi, pizza e mate: a Copa que dá fome.',s:[8,8,10,8],p:'Só a diversão passa de 8: comida em bandeira é ideia simples, mas a graça está em descobrir o prato de cada país.',bg:'#8fe0bd',ink:'#1c1226',map:'sabores',leg:'sabores'},
+ {id:'mundo',n:'Volta ao Mundo',f:'Uma volta ao mundo em 32 cartões-postais, cada um sobre a bandeira do seu país.',s:[7,9,9,7],p:'Originalidade e fabricação ficam em 7: monumento é tema clássico de lembrança de viagem, e símbolos como o Cristo Redentor e a Ópera de Sydney podem exigir licença para venda.',bg:'#0b37b8',ink:'#ffffff',map:'mundo',leg:'marcos',grao:1.3},
+ {id:'colcha',n:'Colcha do Mundo',f:'Os cartões-postais viraram bordado, e um país se encaixa no outro como colcha de retalhos.',s:[9,9,8,4],p:'Fabricação leva 4: junta o relevo do bordado com a estampa que precisa casar na costura. É peça de colecionador, não de jogo.',bg:'#6b2a86',ink:'#fff4ea',map:'colcha',bump:'colcha-relevo',leg:'marcos',fosco:1},
+ {id:'cometa',n:'Cometa',f:'Chutou, virou cometa: 32 bandeiras deixando rastro pelo ar.',s:[7,9,7,7],p:'Originalidade fica em 7: rastro de velocidade é recurso conhecido no esporte. O diferencial é cada rastro ter as cores do seu país.',brilho:1,vars:[
+  {v:'perola',nome:'Pérola',cor:'#fbfaf7',map:'cometa-perola',bg:'#ff5747',ink:'#1c1226',diz:'Fundo claro, com o rastro sumindo no ar.'},
+  {v:'ceu',nome:'Céu',cor:'linear-gradient(#1870de,#a8defc)',map:'cometa-ceu',bg:'#ffd02e',ink:'#1c1226',diz:'Azul de dia aberto, com nuvens.'},
+  {v:'grama',nome:'Gramado',cor:'linear-gradient(90deg,#188c3e 50%,#3cb254 50%)',map:'cometa-grama',bg:'#ff9a3c',ink:'#1c1226',diz:'Verde em faixas, como campo recém-cortado.'},
+  {v:'sol',nome:'Pôr do sol',cor:'linear-gradient(#742c96,#ff7048,#ffc43e)',map:'cometa-sol',bg:'#0f5c66',ink:'#fff4ea',diz:'Do roxo ao amarelo, com as primeiras estrelas.'},
+  {v:'candy',nome:'Candy',cor:'conic-gradient(#ffc4d6 20%,#ffe096 0 40%,#b0e2ff 0 60%,#beeec8 0 80%,#d6c8ff 0)',map:'cometa-candy',bg:'#23307e',ink:'#ffffff',diz:'Um tom pastel em cada gomo.'}]},
+ {id:'nanquim',n:'Nanquim',f:'Uma cor de tinta, 32 países. Cada traço diz qual cor estaria ali.',s:[9,7,5,9],p:'Diversão leva 5: é a mais elegante, mas a criança vai preferir as coloridas. Compensa em fabricação, com uma tinta só.',bg:'#dc1f2e',ink:'#ffffff',map:'nanquim'},
+ {id:'tabela',n:'Bola Tabela',f:'A cada eliminado, um gomo perde a cor, até sobrar só a bandeira campeã.',s:[9,6,9,5],p:'Fabricação leva 5: a cor que sai pede adesivo removível, e adesivo em superfície curva que toma chute descola.',bg:'#ff5c8a',ink:'#1c1226',map:'tab-linha',map2:'tab-cor'},
+ {id:'vitral',n:'Vitral',f:'As bandeiras em cacos de vidro colorido, como janela de catedral.',s:[8,9,6,6],p:'Diversão e fabricação ficam em 6: é bonita de olhar mais do que de brincar, e o efeito de vidro pede verniz e relevo.',bg:'#c9b6ff',ink:'#1c1226',map:'vitral',bump:'vitral-relevo',vidro:1},
+ {id:'mao',n:'Feito à Mão',f:'Bordado, mosaico, xilogravura e tear: 32 países com cara de feira de artesanato.',s:[7,8,6,6],p:'Diversão e fabricação ficam em 6: o charme está na textura, e a impressão comum só imita o relevo.',bg:'#0d7a70',ink:'#fff6e4',map:'mao',bump:'mao-relevo',fosco:1},
+ {id:'viva',n:'Costura Viva',f:'As bandeiras não respeitam fronteira: atravessam a costura e invadem a vizinha.',s:[7,9,6,4],p:'Fabricação leva 4: a estampa precisa casar nas 90 costuras. Um milímetro de erro quebra o efeito.',bg:'#ff6a3d',ink:'#1c1226',map:'viva'}],INI=3;
+CON.forEach(c=>{if(c.vars){c.vars=c.vars.map(v=>({...c,vars:null,...v,img:c.id+'-'+v.v}));c.sel=0}});
+const real=i=>CON[i].vars?CON[i].vars[CON[i].sel]:CON[i],capa=c=>`img/${c.img||c.id}.webp`;
+const EIXO=['Originalidade','Impacto visual','Diversão','Fabricação'],med=c=>c.s.reduce((a,b)=>a+b)/4,br=v=>v.toFixed(2).replace('.',',');
+$('tb').innerHTML=CON.map(c=>`<tr><td>${c.n}</td>${c.s.map(v=>`<td>${v}</td>`).join('')}<td>${br(med(c))}</td></tr>`).join('');
+$('abas').innerHTML=CON.map((c,i)=>`<button id="aba-${c.id}" data-i="${i}"><img src="${capa(real(i))}" alt="">${c.n}</button>`).join('');
+$('notas').innerHTML=EIXO.map((e,i)=>`<div class="nota"><span>${e}</span><i><b id="b${i}"></b></i><span id="v${i}"></span></div>`).join('');
+let at=0,troca=()=>{};
+const mostra=i=>{at=i;const c=real(i),r=document.documentElement.style;r.setProperty('--bg',c.bg);r.setProperty('--ink',c.ink);
+ $('nome').textContent=c.n;$('frase').textContent=c.f;$('porque').textContent=c.p;c.s.forEach((v,k)=>{$('b'+k).style.width=v*10+'%';$('v'+k).textContent=v});
+ $('cola').hidden=c.id!='tabela';$('pais').textContent=c.id=='tabela'?'Clique num gomo para eliminar':'Arraste para girar';
+ document.querySelectorAll('#abas button').forEach((b,k)=>b.setAttribute('aria-pressed',k==i));$('capa').src=capa(c);$('capa').style.opacity=1;$('fundos').hidden=!c.v;if(c.v){$('diz').textContent=c.diz;$('amostras').querySelectorAll('button').forEach((b,k)=>b.setAttribute('aria-pressed',k==CON[i].sel));document.querySelector('#aba-'+c.id+' img').src=capa(c)}troca(c)};
+$('abas').onclick=e=>{const b=e.target.closest('button');if(b)mostra(+b.dataset.i)};
+const CO=CON.findIndex(c=>c.vars);
+$('amostras').innerHTML=CON[CO].vars.map((v,k)=>`<button id="cor-${v.v}" data-k="${k}"><i style="background:${v.cor}"></i>${v.nome}</button>`).join('');
+$('amostras').onclick=e=>{const b=e.target.closest('button');if(b){CON[CO].sel=+b.dataset.k;mostra(CO)}};
+mostra(INI);
+// ---- 3D
+const cv=$('bola');let ren;
+try{ren=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:true,preserveDrawingBuffer:!!window.TESTE})}catch(e){$('pais').textContent='3D indisponível neste navegador';}
+if(ren){
+ ren.toneMapping=THREE.NoToneMapping;
+ const cena=new THREE.Scene(),cam=new THREE.PerspectiveCamera(26,1,.1,50);cam.position.set(0,1.05,5.6);cam.lookAt(0,-.07,0);
+ // estúdio: caixas de luz viram reflexo
+ const est=new THREE.Scene(),cx=(w,h,x,y,z,k)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(k,k,k),side:2}));m.position.set(x,y,z);m.lookAt(0,0,0);est.add(m)};
+ est.background=new THREE.Color(.42,.42,.44);cx(5,5,-4,6,4,5.5);cx(2.2,6,7,2,2,2.4);cx(9,1.2,0,3,-7,3);cx(12,12,0,-6,0,.16);
+ const pm=new THREE.PMREMGenerator(ren);cena.environment=pm.fromScene(est,.03).texture;
+ const sol=new THREE.DirectionalLight(0xffffff,1.1);sol.position.set(-3,5,4);cena.add(sol);
+ // malha: cada gomo estufado, com sulco na borda
+ const geo=(()=>{const F=[0,.2,.4,.58,.7,.79,.86,.905,.935,.958,.975,.988,1],M=14,p=[],nn=[],u=[],id=[],bd=[],ix=[];
+  BOLA.gomos.forEach((g,i)=>{const at=(f,a)=>{const e=Math.floor(a)%g.n,t=a-Math.floor(a),A=g.poly[e],B=g.poly[(e+1)%g.n],x=(A[0]+(B[0]-A[0])*t)*f,y=(A[1]+(B[1]-A[1])*t)*f,s=(1-f)*g.ap*g.R,d=g.dir(x,y),r=1-.026*Math.exp(-Math.pow(s/.017,1.3))-.006*Math.exp(-s/.07);return{x,y,s,q:BOLA.mul(d,r),d}};
+   const b=p.length/3,N=g.n*M;
+   F.forEach(f=>{for(let k=0;k<=N;k++){const a=k/M%g.n,o=at(f,a);let n=o.d;if(f>0){const e=.004,h=Math.floor(a)+Math.min(Math.max(a-Math.floor(a),.01),.98),r=BOLA.sub(at(Math.min(f+e,1),h).q,at(f-e,h).q),t=BOLA.sub(at(f,h+.01).q,at(f,h-.009<0?h:h-.009).q);n=BOLA.norm(BOLA.cross(r,t));if(BOLA.dot(n,o.d)<0)n=BOLA.mul(n,-1)}
+    p.push(...o.q);nn.push(...n);u.push(...BOLA.uv(i,o.x,o.y));id.push(i);bd.push(o.s)}});
+   for(let r=0;r<F.length-1;r++)for(let k=0;k<N;k++){const a=b+r*(N+1)+k,c=a+N+1;ix.push(a,c,c+1,a,c+1,a+1)}});
+  const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(p,3));G.setAttribute('normal',new THREE.Float32BufferAttribute(nn,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));G.setAttribute('gomo',new THREE.Float32BufferAttribute(id,1));G.setAttribute('bd',new THREE.Float32BufferAttribute(bd,1));G.setIndex(ix);return G})();
+ // couro: granulado fino
+ const couro=(()=>{const n=256,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d'),I=x.createImageData(n,n),P=[...Array(420)].map(()=>[Math.random()*n,Math.random()*n]);
+  for(let y=0;y<n;y++)for(let q=0;q<n;q++){let a=1e9,b=1e9;for(const[px,py]of P){let dx=Math.abs(px-q),dy=Math.abs(py-y);dx=Math.min(dx,n-dx);dy=Math.min(dy,n-dy);const d=dx*dx+dy*dy;if(d<a){b=a;a=d}else if(d<b)b=d}const v=Math.min(1,(Math.sqrt(b)-Math.sqrt(a))/5)*255;I.data.set([v,v,v,255],(y*n+q)*4)}
+  x.putImageData(I,0,0);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(26,26);t.anisotropy=8;return t})();
+ const cola={value:new Float32Array(32)},alvo=new Float32Array(32),TX={},aniso=ren.capabilities.getMaxAnisotropy();
+ try{(JSON.parse(localStorage.getItem('bola-cola'))||[]).forEach((v,i)=>alvo[i]=v)}catch(e){}
+ const VIVOS=[0,1,2,3,5,7,8,9,10,12,14,17,21,22,24,30],ANT=[0,1,2,5,7,8,9,10,12,17,21,22,24,30],vivos=()=>BOLA.ordem.filter((p,g)=>alvo[g]);
+ if(!alvo.some(v=>v)||vivos().sort((a,b)=>a-b).join()==ANT.join())BOLA.ordem.forEach((p,g)=>alvo[g]=VIVOS.includes(p)?1:0);
+ cola.value.set(alvo);
+ const tex=(k,cor=true)=>TX[k]||(TX[k]=new Promise((ok,no)=>new THREE.TextureLoader().load(`tex/${k}.webp`,t=>{if(innerWidth<700){const k=document.createElement('canvas');k.width=k.height=2048;k.getContext('2d').drawImage(t.image,0,0,2048,2048);t.dispose();t=new THREE.CanvasTexture(k)}if(cor)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=Math.min(8,aniso);ok(t)},undefined,no)));
+ const mat=async c=>{const[a,b,r]=await Promise.all([tex(c.map),c.map2&&tex(c.map2),c.bump&&tex(c.bump,false)]);const neon=c.id=='neon';
+  const m=new THREE.MeshPhysicalMaterial(neon?{color:0x0d0c12,roughness:.62,emissive:0xffffff,emissiveMap:a,emissiveIntensity:1.25,envMapIntensity:.5,bumpMap:couro,bumpScale:.6}:{map:a,roughness:c.fosco?.72:c.vidro?.2:.46,clearcoat:c.fosco?0:c.vidro||c.brilho?1:.35,clearcoatRoughness:c.vidro?.06:c.brilho?.12:.32,envMapIntensity:.92,emissive:c.vidro?0xffffff:0,emissiveMap:c.vidro?a:null,emissiveIntensity:.42,bumpMap:r||couro,bumpScale:c.vidro?3:r?5:c.grao||.7});
+  m.onBeforeCompile=s=>{s.uniforms.cola=cola;s.uniforms.map2={value:b||null};
+   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float gomo;attribute float bd;varying float vB;varying float vF;uniform float cola[32];').replace('#include <begin_vertex>','#include <begin_vertex>\nvB=bd;vF=cola[int(gomo+.5)];');
+   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vB;varying float vF;uniform sampler2D map2;').replace('#include <map_fragment>','#include <map_fragment>\n'+(b?'diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(map2,vMapUv).rgb,smoothstep(0.,1.,vF));\n':'')+`diffuseColor.rgb*=mix(${c.id=='tabela'?'.42':'.2'},1.,smoothstep(.002,.013,vB));`)};
+  m.customProgramCacheKey=()=>c.id;return m};
+ const obj=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({visible:false}));cena.add(obj);
+ // sombra no chão
+ const sc=document.createElement('canvas');sc.width=sc.height=256;{const x=sc.getContext('2d'),g=x.createRadialGradient(128,128,0,128,128,128);[[0,1],[.14,.85],[.26,.5],[.45,.24],[.72,.07],[1,0]].forEach(([p,a])=>g.addColorStop(p,`rgba(12,8,14,${a})`));x.fillStyle=g;x.fillRect(0,0,256,256)}
+ const sm=new THREE.Mesh(new THREE.PlaneGeometry(2.45,2.45),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(sc),transparent:true,depthWrite:false}));sm.rotation.x=-Math.PI/2;sm.position.set(.04,-.985,.0);cena.add(sm);
+ const halo=new THREE.PointLight(0x9a7bff,0);cena.add(halo);
+ const calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;let vx=0,vy=0,solto=true,parado=calmo||!!window.TESTE,ult=0,suj=true,vez=0;
+ const Y=new THREE.Vector3(0,1,0),X=new THREE.Vector3(1,0,0),q=new THREE.Quaternion(),gira=(a,b)=>{obj.quaternion.premultiply(q.setFromAxisAngle(Y,a)).premultiply(q.setFromAxisAngle(X,b));suj=true};
+ let uso=[];troca=async c=>{const v=++vez;try{const m=c.mat||(c.mat=await mat(c));if(v!=vez)return;obj.material=m;uso=[c,...uso.filter(q=>q!=c)];for(const v of uso.splice(2)){v.mat.dispose();v.mat=null;for(const k of[v.map,v.map2,v.bump])if(k&&TX[k]){TX[k].then(t=>t.dispose());delete TX[k]}}const nz=c.id=='neon';sol.intensity=nz?.35:1.45;sm.material.opacity=nz?.0:.85;suj=true;desenha();$('capa').style.opacity=0;window.PRONTO=c.img||c.id}catch(e){$('pais').textContent='Não consegui carregar esta estampa'}};
+ const tam=()=>{const w=cv.clientWidth;ren.setPixelRatio(window.TESTE?1:Math.min(devicePixelRatio,2));ren.setSize(w,w,false);suj=true};
+ const desenha=()=>ren.render(cena,cam);
+ const ro=new ResizeObserver(tam);ro.observe(cv);tam();
+ const conta=()=>{const v=vivos(),n=v.length;$('conta').textContent=n==1?'Campeã: '+BOLA.paises[v[0]]:n==0?'Todos eliminados':(n>16?'Fase de grupos':n>8?'Oitavas':n>4?'Quartas':n>2?'Semifinal':'Final')+': '+n+' na disputa';$('sorteia').disabled=n<2;try{localStorage.setItem('bola-cola',JSON.stringify([...alvo]))}catch(e){}};conta();
+ const rc=new THREE.Raycaster(),pt=new THREE.Vector2(),acha=e=>{const r=cv.getBoundingClientRect();pt.set((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2);rc.setFromCamera(pt,cam);const h=rc.intersectObject(obj)[0];return h?geo.attributes.gomo.getX(h.face.a):-1};
+ const rotulo=g=>{const p=BOLA.ordem[g];return BOLA.paises[p]+(CON[at].leg?': '+BOLA[CON[at].leg][p]:'')};let ini=null,mov=0;
+ cv.onpointerdown=e=>{ini=[e.clientX,e.clientY];mov=0;solto=false;vx=vy=0;cv.setPointerCapture(e.pointerId)};
+ cv.onpointermove=e=>{if(ini){const dx=e.clientX-ini[0],dy=e.clientY-ini[1];mov+=Math.abs(dx)+Math.abs(dy);ini=[e.clientX,e.clientY];const k=2.6/cv.clientWidth;vx=dx*k;vy=dy*k;gira(vx,vy)}else{const g=acha(e);if(g>=0)$('pais').textContent=rotulo(g)}};
+ cv.onpointerup=cv.onpointercancel=e=>{if(ini&&mov<7&&e.type=='pointerup'){const g=acha(e);if(g>=0){$('pais').textContent=rotulo(g);if(CON[at].id=='tabela'){alvo[g]=alvo[g]?0:1;$('pais').textContent+=alvo[g]?': de volta':': fora da Copa';conta()}parado=true}}else if(mov>=7)parado=calmo;ini=null;solto=true};
+ cv.onkeydown=e=>{const k={ArrowLeft:[-.2,0],ArrowRight:[.2,0],ArrowUp:[0,-.2],ArrowDown:[0,.2]}[e.key];if(k){e.preventDefault();parado=true;gira(...k)}};
+ $('sorteia').onclick=()=>{const g=[...alvo.keys()].filter(i=>alvo[i]),m=[16,8,4,2,1].find(k=>k<g.length)||1;while(g.length>m)alvo[g.splice(Math.random()*g.length|0,1)[0]]=0;conta()};$('limpar').onclick=()=>{alvo.fill(1);conta()};
+ const passo=t=>{const dt=Math.min(.05,(t-ult)/1000);ult=t;if(solto){if(Math.abs(vx)+Math.abs(vy)>.0004){gira(vx,vy);vx*=.94;vy*=.94}else if(!parado&&!document.hidden)gira(dt*.16,0)}
+  for(let i=0;i<32;i++)if(Math.abs(cola.value[i]-alvo[i])>.001){cola.value[i]+=(alvo[i]-cola.value[i])*Math.min(1,calmo?1:dt*9);suj=true}
+  if(suj){suj=false;desenha()}requestAnimationFrame(passo)};
+ window.MOSTRA=(i,rx=0,ry=0)=>{obj.quaternion.identity();gira(rx,ry);mostra(i)};window.DESENHA=desenha;
+ mostra(INI);if(!window.TESTE)requestAnimationFrame(passo);
+}}
+</script>
+</body></html>
